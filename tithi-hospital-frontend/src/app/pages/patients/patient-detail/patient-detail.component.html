@@ -1,0 +1,213 @@
+<div class="patient-detail-container">
+  <!-- Breadcrumb Navigation -->
+  <div class="breadcrumb-container">
+    <nav class="breadcrumb">
+      <a *ngFor="let crumb of breadcrumbs; let last = last"
+         [routerLink]="crumb.link"
+         class="breadcrumb-item">
+        {{crumb.label}}
+        <span *ngIf="!last" class="breadcrumb-separator">/</span>
+      </a>
+    </nav>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="!patient" class="loading-state">
+    <div class="loading-spinner"></div>
+    <p>Loading patient details...</p>
+  </div>
+
+  <!-- Patient Details -->
+  <div *ngIf="patient">
+    <!-- Header -->
+    <div class="detail-header">
+      <div class="header-left">
+        <div class="patient-avatar-large">
+          {{patient.name.charAt(0).toUpperCase()}}
+        </div>
+        <div class="patient-info-header">
+          <h2>
+            {{ patient.name }}
+            <span class="patient-id">#{{ patient.id }}</span>
+          </h2>
+          <p class="patient-subtitle">Patient Profile</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button class="action-btn edit-btn" (click)="editPatient(patient.id)">
+          Edit Patient
+        </button>
+        <button class="action-btn back-btn" routerLink="/patients">
+          Back to List
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="detail-content">
+      <!-- Patient Information -->
+      <div class="info-card">
+        <div class="card-header">
+          <h3>Personal Information</h3>
+        </div>
+
+        <div class="info-grid">
+          <div class="info-item">
+            <span class="info-label">📛 Full Name</span>
+            <span class="info-value">{{ patient.name }}</span>
+          </div>
+
+          <div class="info-item">
+            <span class="info-label">📞 Phone Number</span>
+            <span class="info-value">{{ patient.phone }}</span>
+          </div>
+
+          <div class="info-item">
+            <span class="info-label">🎂 Age</span>
+            <span class="info-value">{{ patient.age }} years</span>
+          </div>
+
+          <div class="info-item">
+            <span class="info-label">🚻 Gender</span>
+            <span class="info-value">{{ patient.gender }}</span>
+          </div>
+
+          <div class="info-item">
+            <span class="info-label">🏠 Address</span>
+            <span class="info-value">{{ patient.address || 'Not provided' }}</span>
+          </div>
+
+          <div class="info-item">
+            <span class="info-label">🩸 Blood Group</span>
+            <span class="info-value">{{ patient.bloodGroup || 'Not recorded' }}</span>
+          </div>
+
+          <div class="info-item">
+            <span class="info-label">🚨 Emergency Contact</span>
+            <span class="info-value">{{ patient.emergencyContact || 'Not provided' }}</span>
+          </div>
+
+          <div class="info-item">
+            <span class="info-label">📝 Registration Date</span>
+            <span class="info-value">{{ patient.createdAt | date:'medium' }}</span>
+          </div>
+
+          <div class="info-item">
+            <span class="info-label">🔄 Last Updated</span>
+            <span class="info-value">{{ patient.updatedAt | date:'medium' }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Visit History -->
+      <div class="visits-card">
+        <div class="visits-header">
+          <h3>Visit History</h3>
+          <div class="visits-count">{{ patient.totalVisits || 0 }} visits</div>
+        </div>
+
+        <!-- No Visits State -->
+        <div *ngIf="!visits || visits.length === 0" class="no-visits">
+          <div class="no-visits-icon">📅</div>
+          <h4>No Visit History</h4>
+          <p>This patient hasn't had any visits yet. Schedule their first appointment.</p>
+          <button class="new-visit-btn" (click)="scheduleVisit()">
+            Schedule First Visit
+          </button>
+        </div>
+
+        <!-- Visits List -->
+        <div *ngIf="visits && visits.length > 0" class="visits-list">
+          <div *ngFor="let visit of visits" class="visit-item">
+            <div class="visit-content">
+              <div class="visit-header">
+                <div class="visit-title">Visit #{{ visit.id }}</div>
+                <div class="visit-date">{{ visit.visitDate | date:'medium' }}</div>
+              </div>
+
+              <div class="visit-details">
+                <div class="bill-amount">
+                  <strong>Bill: ৳{{ visit?.totalAmount | number }}</strong>
+                </div>
+                <div class="less-amount" *ngIf="visit.manualLessAmount && visit.manualLessAmount > 0">
+                  <strong>Less: ৳{{ visit?.manualLessAmount | number }}</strong>
+                </div>
+                <div class="net-amount">
+                  <strong>Net: ৳{{ ((visit?.totalAmount ?? 0) - (visit?.manualLessAmount ?? 0)) | number }}</strong>
+                </div>
+                <div class="paid-amount">
+                  <strong>Paid: ৳{{ visit?.paidAmount | number }}</strong>
+                </div>
+                <div class="due-amount" [class.text-danger]="(visit?.dueAmount ?? 0) > 0" [class.text-success]="(visit?.dueAmount ?? 0) <= 0">
+                  <strong>Due: ৳{{ ((visit?.totalAmount ?? 0) - (visit?.manualLessAmount ?? 0) - (visit?.paidAmount ?? 0)) }}</strong>
+                </div>
+                <div class="payment-status">
+                  <span class="status-badge" [class]="'status-' + (visit?.paymentStatus || 'unpaid').toLowerCase()">
+                    Status: {{ patient.paymentStatus }}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div class="visit-actions">
+              <!-- Edit Payment Button -->
+              <button
+                class="edit-payment-btn"
+                (click)="openPaymentEdit(visit)"
+                title="Edit Payment">
+                💰 Edit Payment
+              </button>
+
+              <!-- Expand/Collapse Button -->
+              <button
+                class="expand-btn"
+                (click)="toggleVisit(visit.id)"
+                [title]="isVisitExpanded(visit.id) ? 'Hide tests' : 'Show tests'">
+                <span class="arrow-icon">
+                  {{ isVisitExpanded(visit.id) ? '▼' : '▶' }}
+                </span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Expanded Test Details -->
+          <div *ngFor="let visit of visits">
+            <div *ngIf="isVisitExpanded(visit.id)" class="expanded-tests">
+              <div class="tests-header">
+                <h4>Tests Performed</h4>
+                <div class="tests-total">
+                  Total Tests: {{ visit.tests ? visit.tests.length : 0 }}
+                </div>
+              </div>
+
+              <div class="tests-grid">
+                <!-- Show tests if they exist -->
+                <div *ngFor="let test of visit.tests || []" class="test-item">
+                  <div class="test-name">{{ test.testName }}</div>
+                  <div class="test-category">{{ test.category || 'General' }}</div>
+                  <div class="test-price">৳{{ test.price | number }}</div>
+                </div>
+
+                <!-- No tests message -->
+                <div *ngIf="!visit.tests || visit.tests.length === 0" class="no-tests">
+                  No tests recorded for this visit.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- Payment Edit Modal -->
+<app-payment-edit-modal
+  [show]="showPaymentModal"
+  [currentBillAmount]="selectedVisitForEdit?.totalAmount || 0"
+  [currentLessAmount]="selectedVisitForEdit?.manualLessAmount || 0"
+  [currentPaidAmount]="selectedVisitForEdit?.paidAmount || 0"
+  [visitId]="selectedVisitForEdit?.id || 0"
+  (close)="onModalClose()"
+  (save)="onPaymentSave($event)">
+</app-payment-edit-modal>

@@ -1,0 +1,64 @@
+<div class="login-container">
+  <div class="login-card">
+    <div class="login-header">
+      <h2>Welcome Back</h2>
+      <p>Please sign in to your account</p>
+    </div>
+
+    <form class="login-form" (ngSubmit)="login()">
+      <!-- Username Field -->
+      <div class="input-group">
+        <span class="input-icon">👤</span>
+        <input
+          type="text"
+          placeholder="Username"
+          [(ngModel)]="data.username"
+          name="username"
+          required
+          autocomplete="username"
+        >
+      </div>
+
+      <!-- Password Field -->
+      <div class="input-group">
+        <span class="input-icon">🔒</span>
+        <input
+          type="password"
+          placeholder="Password"
+          [(ngModel)]="data.password"
+          name="password"
+          required
+          autocomplete="current-password"
+        >
+        <button type="button" class="password-toggle" (click)="togglePasswordVisibility()">
+          👁️
+        </button>
+      </div>
+
+      <!-- Forgot Password -->
+      <div class="forgot-password">
+        <a href="#" (click)="forgotPassword($event)">Forgot password?</a>
+      </div>
+
+      <!-- Login Button -->
+      <button
+        type="submit"
+        class="login-button"
+        [disabled]="!data.username || !data.password"
+        [class.loading]="loading"
+      >
+        {{ loading ? 'Logging in...' : 'Login' }}
+      </button>
+
+      <!-- Error Message -->
+      <div *ngIf="error" class="error-message">
+        {{ error }}
+      </div>
+    </form>
+
+    <!-- Signup Link -->
+    <div class="signup-link">
+      Don't have an account? <a routerLink="/signup">Create account</a>
+    </div>
+  </div>
+</div>

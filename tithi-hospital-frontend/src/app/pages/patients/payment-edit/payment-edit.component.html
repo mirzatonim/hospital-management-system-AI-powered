@@ -1,0 +1,68 @@
+<div class="modal-overlay" *ngIf="show">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3>Edit Payment Details</h3>
+      <button class="close-btn" (click)="onClose()">×</button>
+    </div>
+
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Current Bill Amount: ৳{{ currentBillAmount | number:'1.2-2' }}</label>
+      </div>
+
+      <div class="form-group">
+        <label>Current Less Amount: ৳{{ currentLessAmount | number:'1.2-2' }}</label>
+        <input
+          type="number"
+          [(ngModel)]="editData.manualLessAmount"
+          min="0"
+          [max]="currentBillAmount"
+          class="form-control"
+          placeholder="Enter less amount">
+      </div>
+
+      <div class="form-group">
+        <label>Current Paid Amount: ৳{{ currentPaidAmount | number:'1.2-2' }}</label>
+        <input
+          type="number"
+          [(ngModel)]="editData.paidAmount"
+          min="0"
+          class="form-control"
+          placeholder="Enter paid amount">
+      </div>
+
+      <!-- Calculated amounts -->
+      <div class="calculation-preview mt-3 p-3 bg-light rounded">
+        <div class="calc-row">
+          <span>Bill Amount:</span>
+          <strong>৳{{ currentBillAmount | number:'1.2-2' }}</strong>
+        </div>
+        <div class="calc-row">
+          <span>Less Amount:</span>
+          <strong>-৳{{ editData.manualLessAmount || 0 | number:'1.2-2' }}</strong>
+        </div>
+        <div class="calc-row total-row">
+          <span>Net Payable:</span>
+          <strong>৳{{ netPayable | number:'1.2-2' }}</strong>
+        </div>
+        <div class="calc-row">
+          <span>Paid Amount:</span>
+          <strong>৳{{ editData.paidAmount || 0 | number:'1.2-2' }}</strong>
+        </div>
+        <div class="calc-row due-row">
+          <span>Due Amount:</span>
+          <strong [class.text-danger]="dueAmount > 0" [class.text-success]="dueAmount <= 0">
+            ৳{{ dueAmount | number:'1.2-2' }}
+          </strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn btn-secondary" (click)="onClose()">Cancel</button>
+      <button class="btn btn-primary" (click)="onSave()" [disabled]="!isValid()">
+        Save Changes
+      </button>
+    </div>
+  </div>
+</div>

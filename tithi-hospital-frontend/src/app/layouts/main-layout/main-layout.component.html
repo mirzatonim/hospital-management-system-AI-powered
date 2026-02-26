@@ -1,0 +1,123 @@
+<div class="app-container" [class.sidebar-collapsed]="isSidebarCollapsed">
+
+  <!-- ===== SIDEBAR ===== -->
+  <aside class="sidebar">
+    <!-- Sidebar Header -->
+    <div class="sidebar-header">
+      <div class="logo" (click)="navigateTo('/dashboard')">
+        <div class="logo-icon">🏥</div>
+        <div class="logo-text" *ngIf="!isSidebarCollapsed">
+          <h2>Tithi Hospital</h2>
+          <p>Management System</p>
+        </div>
+      </div>
+
+      <!-- Toggle Button -->
+      <button class="sidebar-toggle" (click)="toggleSidebar()">
+        <span>{{ isSidebarCollapsed ? '→' : '←' }}</span>
+      </button>
+    </div>
+
+    <!-- Navigation Menu -->
+    <nav class="sidebar-nav">
+      <div class="nav-section" *ngIf="!isSidebarCollapsed">
+        <span class="section-label">MAIN MENU</span>
+      </div>
+
+      <a *ngFor="let item of navItems"
+         [routerLink]="item.path"
+         routerLinkActive="active"
+         class="nav-item">
+        <span class="nav-icon">{{item.icon}}</span>
+        <span class="nav-label" *ngIf="!isSidebarCollapsed">{{item.label}}</span>
+
+        <!-- Badge -->
+        <span class="nav-badge" *ngIf="item.badge && !isSidebarCollapsed">
+          {{item.badge}}
+        </span>
+
+        <!-- Tooltip for collapsed state -->
+        <span class="nav-tooltip" *ngIf="isSidebarCollapsed">{{item.label}}</span>
+      </a>
+    </nav>
+
+    <!-- Sidebar Footer -->
+    <div class="sidebar-footer" *ngIf="!isSidebarCollapsed">
+      <div class="hospital-info">
+        <div class="emergency">
+          <span class="emergency-icon">🚨</span>
+          <span>Emergency: 123</span>
+        </div>
+        <div class="version">v2.1.0</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ===== MAIN AREA ===== -->
+  <div class="main-area">
+
+    <!-- ===== TOPBAR ===== -->
+    <header class="topbar">
+      <!-- Left Section -->
+      <div class="topbar-left">
+        <!-- Breadcrumb -->
+<!--        <div class="breadcrumb">-->
+<!--          <span class="breadcrumb-item">Dashboard</span>-->
+<!--          <span class="breadcrumb-separator">/</span>-->
+<!--          <span class="breadcrumb-item active">Overview</span>-->
+<!--        </div>-->
+      </div>
+
+      <!-- Right Section -->
+      <div class="topbar-right">
+        <!-- Search -->
+        <div class="search-box">
+          <input type="text" placeholder="Search patients, doctors, reports...">
+          <span class="search-icon">🔍</span>
+        </div>
+
+        <!-- Notifications -->
+<!--        <div class="notifications">-->
+<!--          <button class="notification-btn">-->
+<!--            <span class="notification-icon">🔔</span>-->
+<!--            <span class="notification-badge">3</span>-->
+<!--          </button>-->
+<!--        </div>-->
+
+        <!-- User Profile -->
+        <div class="user-profile" (click)="toggleUserDropdown($event)">
+          <div class="avatar">
+            <span>👨‍⚕️</span>
+          </div>
+          <div class="user-info">
+            <span class="user-name">{{userName}}</span>
+            <span class="user-role">{{userRole}}</span>
+          </div>
+          <span class="dropdown-arrow">▼</span>
+
+          <!-- User Dropdown -->
+          <div class="user-dropdown" *ngIf="showUserDropdown" (click)="$event.stopPropagation()">
+            <a href="#" class="dropdown-item" (click)="onDropdownItemClick('profile', $event)">
+              <span class="dropdown-icon">👤</span>
+              My Profile
+            </a>
+            <a href="#" class="dropdown-item" (click)="onDropdownItemClick('settings', $event)">
+              <span class="dropdown-icon">⚙️</span>
+              Account Settings
+            </a>
+            <div class="dropdown-divider"></div>
+            <a href="#" class="dropdown-item" (click)="onDropdownItemClick('logout', $event)">
+              <span class="dropdown-icon">🚪</span>
+              Logout
+            </a>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <main class="main-content">
+      <router-outlet></router-outlet>
+    </main>
+  </div>
+</div>

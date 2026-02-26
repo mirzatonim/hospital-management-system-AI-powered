@@ -1,0 +1,145 @@
+<!-- dashboard.component.html -->
+<div class="dashboard-container">
+  <!-- Header -->
+  <div class="welcome-header">
+    <div class="welcome-text">
+      <h1>Welcome to Tithi Hospital Dashboard</h1>
+      <p class="subtitle">Good {{ getGreeting() }}! Here's your hospital overview for today.</p>
+    </div>
+    <div class="current-time">
+      <span class="time">{{currentTime | date:'hh:mm a'}}</span>
+      <span class="date">{{currentTime | date:'EEEE, MMMM d, y'}}</span>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="loading" class="loading-state">
+    <div class="spinner"></div>
+    <p>Loading dashboard data...</p>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="error" class="error-state">
+    <div class="error-icon">⚠️</div>
+    <h3>{{ error }}</h3>
+    <button class="btn btn-primary" (click)="loadDashboardStats()">Retry</button>
+  </div>
+
+  <!-- Dashboard Content -->
+  <div *ngIf="stats && !loading" class="dashboard-main-content">
+    <!-- Left Column: Quick Actions -->
+    <div class="content-column">
+      <div class="card quick-actions-card">
+        <div class="card-header">
+          <h2>Quick Actions</h2>
+          <p>Frequently used functions</p>
+        </div>
+        <div class="card-body">
+          <div class="quick-actions-grid">
+            <a *ngFor="let action of quickActions"
+               [routerLink]="action.route"
+               class="quick-action-item"
+               [class]="'action-' + action.color">
+              <span class="action-icon">{{action.icon}}</span>
+              <span class="action-label">{{action.label}}</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Stats and Activities -->
+    <div class="content-column">
+      <!-- Stats Cards -->
+      <div class="stats-grid">
+        <!-- Total Patients -->
+        <div class="stat-card patients-card">
+          <div class="stat-icon">👥</div>
+          <div class="stat-content">
+            <div class="stat-value">{{ stats.totalPatients || 0 }}</div>
+            <div class="stat-label">Total Patients</div>
+          </div>
+          <a routerLink="/patients" class="stat-link">View All</a>
+        </div>
+
+        <!-- Total Doctors -->
+        <div class="stat-card doctors-card">
+          <div class="stat-icon">👨‍⚕️</div>
+          <div class="stat-content">
+            <div class="stat-value">{{ stats.totalDoctors || 0 }}</div>
+            <div class="stat-label">Total Doctors</div>
+          </div>
+          <a routerLink="/doctors" class="stat-link">View All</a>
+        </div>
+
+        <!-- Total Staff -->
+        <div class="stat-card staff-card">
+          <div class="stat-icon">👩‍💼</div>
+          <div class="stat-content">
+            <div class="stat-value">{{ stats.totalStaffs || 0 }}</div>
+            <div class="stat-label">Total Staff</div>
+          </div>
+          <a routerLink="/staff" class="stat-link">View All</a>
+        </div>
+
+        <!-- Total Tests -->
+        <div class="stat-card tests-card">
+          <div class="stat-icon">🔬</div>
+          <div class="stat-content">
+            <div class="stat-value">{{ stats.totalTests || 0 }}</div>
+            <div class="stat-label">Active Tests</div>
+          </div>
+          <a routerLink="/lab" class="stat-link">View All</a>
+        </div>
+
+        <!-- Today Registrations -->
+        <div class="stat-card today-registrations">
+          <div class="stat-icon">🆕</div>
+          <div class="stat-content">
+            <div class="stat-value">{{ stats.todayRegistrations || 0 }}</div>
+            <div class="stat-label">Today's Registrations</div>
+          </div>
+          <a routerLink="/reception" class="stat-link">Add New</a>
+        </div>
+
+        <!-- Today Collection -->
+        <div class="stat-card today-collection">
+          <div class="stat-icon">💰</div>
+          <div class="stat-content">
+            <div class="stat-value">৳{{ (stats.todayCollection || 0) | number:'1.0-0' }}</div>
+            <div class="stat-label">Today's Collection</div>
+          </div>
+          <a routerLink="/patients" class="stat-link">View Details</a>
+        </div>
+      </div>
+
+      <!-- Recent Activities -->
+      <div class="recent-activities">
+        <div class="section-header">
+          <h2>Recent Activities</h2>
+          <a routerLink="/activity" class="view-all">View All</a>
+        </div>
+
+        <div class="activities-list">
+          <div *ngIf="!stats.recentActivities || stats.recentActivities.length === 0" class="no-activities">
+            <div class="empty-icon">📋</div>
+            <p>No recent activities</p>
+          </div>
+
+          <div *ngFor="let activity of stats.recentActivities || []" class="activity-item">
+            <div class="activity-icon {{ getActionColor(activity.action) }}">
+              {{ getActionIcon(activity.action) }}
+            </div>
+            <div class="activity-content">
+              <div class="activity-description">{{ activity.description }}</div>
+              <div class="activity-meta">
+                <span class="performed-by">{{ activity.performedBy }}</span>
+                <span class="timestamp">{{ activity.timestamp | date:'medium' }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

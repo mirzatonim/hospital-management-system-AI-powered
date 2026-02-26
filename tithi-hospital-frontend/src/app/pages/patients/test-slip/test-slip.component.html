@@ -1,0 +1,143 @@
+<!-- test-slip.component.html -->
+
+<!-- Action Buttons (Screen Only) -->
+<div class="action-buttons">
+  <button class="btn btn-primary" (click)="printSlip()" [disabled]="loading">
+    <span class="btn-icon">🖨️</span>
+    {{ loading ? 'Loading...' : 'Print Slip' }}
+  </button>
+  <button class="btn btn-secondary" (click)="goBack()">
+    ← Back to Patient
+  </button>
+</div>
+
+<!-- Loading State -->
+<div *ngIf="loading" class="loading-state">
+  <div class="spinner"></div>
+  <p>Loading test slip...</p>
+</div>
+
+<!-- Test Slip Container -->
+<div *ngIf="!loading && slip" class="test-slip-container">
+  <div class="test-slip">
+
+    <!-- Header Section -->
+    <div class="header">
+      <div class="hospital-logo">🏥</div>
+      <h2>Tithi General Hospital & Diagnostic Center</h2>
+      <p class="subtitle">TEST REQUEST SLIP</p>
+      <p class="address">Holding-186, Block-C, Ward-07, Uttar Khairakuri, Haluaghat, Mymensingh</p>
+      <p class="contact">📞 01715132295 | 🚨 Emergency: 123</p>
+    </div>
+
+    <!-- Patient Information Grid -->
+    <div class="patient-info">
+      <div class="info-row">
+        <span class="info-label">Patient Name:</span>
+        <span class="info-value">{{ slip.patientName }}</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Patient ID:</span>
+        <span class="info-value">#{{ slip.patientId | number:'1.0-0' }}</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Gender/Age:</span>
+        <span class="info-value">{{ slip.gender }} / {{ slip.age }} yrs</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Phone:</span>
+        <span class="info-value">{{ slip.phone }}</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Date:</span>
+        <span class="info-value">{{ slip.visitDate | date:'dd/MM/yyyy' }}</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Time:</span>
+        <span class="info-value">{{ slip.visitDate | date:'hh:mm a' }}</span>
+      </div>
+    </div>
+
+    <!-- Tests Table -->
+    <table class="tests-table">
+      <thead>
+      <tr>
+        <th style="width: 30px;">#</th>
+        <th>TEST NAME</th>
+        <th style="width: 80px;" class="text-right">AMOUNT (৳)</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr *ngFor="let test of slip.tests; let i = index">
+        <td>{{ i + 1 }}</td>
+        <td>{{ test.testName }}</td>
+        <td class="text-right">{{ test.price | number:'1.2-2' }}</td>
+      </tr>
+
+      <!-- Empty State -->
+      <tr *ngIf="!slip.tests?.length" class="empty-row">
+        <td colspan="3" class="text-center">No tests selected</td>
+      </tr>
+
+      <!-- Amount Summary -->
+      <tr class="total-row">
+        <td colspan="2"><strong>Total Amount:</strong></td>
+        <td class="text-right"><strong>৳{{ slip.totalAmount | number:'1.2-2' }}</strong></td>
+      </tr>
+      <tr class="total-row">
+        <td colspan="2"><strong>Less Amount:</strong></td>
+        <td class="text-right"><strong>৳{{ slip.manualLessAmount | number:'1.2-2' }}</strong></td>
+      </tr>
+      <tr class="total-row">
+        <td colspan="2"><strong>Net Amount:</strong></td>
+        <td class="text-right"><strong>৳{{ slip.netAmount | number:'1.2-2' }}</strong></td>
+      </tr>
+      <tr class="total-row">
+        <td colspan="2"><strong>Paid Amount:</strong></td>
+        <td class="text-right"><strong>৳{{ slip.paidAmount | number:'1.2-2' }}</strong></td>
+      </tr>
+      <tr class="total-row">
+        <td colspan="2"><strong>Due Amount:</strong></td>
+        <td class="text-right"><strong>৳{{ slip.dueAmount | number:'1.2-2' }}</strong></td>
+      </tr>
+      </tbody>
+    </table>
+
+    <!-- Important Instructions -->
+    <div class="instructions">
+      <h4>📋 IMPORTANT INSTRUCTIONS:</h4>
+      <ul>
+        <li>Report collection time: 3:00 PM - 8:00 PM</li>
+        <li>Fasting required for 8-12 hours for blood tests</li>
+        <li>Bring this slip during report collection</li>
+        <li>Contact lab for queries: 01715132295</li>
+      </ul>
+    </div>
+
+    <!-- Footer with Signatures -->
+    <div class="footer">
+      <div class="footer-line">
+        <span>Patient/Guardian Signature: ___________________</span>
+        <span>Date: {{ slip.visitDate | date:'dd/MM/yyyy' }}</span>
+      </div>
+      <div class="footer-line">
+        <span>Receptionist Signature: ___________________</span>
+        <span>Lab Technician: ___________________</span>
+      </div>
+      <div class="footer-notes">
+        ** This is a computer generated slip - No signature required **
+        <br>
+        <small>Slip ID: {{ slip.patientId }}-{{ slip.visitDate | date:'yyyyMMdd' }}</small>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Error State -->
+<div *ngIf="!loading && !slip" class="error-state">
+  <div class="error-icon">❌</div>
+  <h3>Unable to load test slip</h3>
+  <p>The test slip data could not be loaded. Please try again.</p>
+  <button class="btn btn-primary">Load Demo Slip</button>
+</div>

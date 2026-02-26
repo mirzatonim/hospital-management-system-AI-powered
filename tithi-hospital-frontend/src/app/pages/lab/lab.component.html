@@ -1,0 +1,90 @@
+<div class="lab-container">
+  <!-- Breadcrumb Navigation -->
+<!--  <div class="breadcrumb-container">-->
+<!--    <nav class="breadcrumb">-->
+<!--      <a *ngFor="let crumb of breadcrumbs; let last = last"-->
+<!--         [routerLink]="crumb.link"-->
+<!--         class="breadcrumb-item">-->
+<!--        {{crumb.label}}-->
+<!--        <span *ngIf="!last" class="breadcrumb-separator">/</span>-->
+<!--      </a>-->
+<!--    </nav>-->
+<!--  </div>-->
+  <div class="header d-flex justify-content-between align-items-center">
+    <h2>🧪 Lab Test Management</h2>
+    <button class="btn btn-success" (click)="openCreateForm()">
+      <span class="btn-icon">+</span> Add New Test
+    </button>
+  </div>
+
+  <!-- Test Form Modal -->
+  <app-lab-test-form
+    *ngIf="showForm"
+    [test]="editingTest"
+    (close)="onFormClose()">
+  </app-lab-test-form>
+
+  <!-- Tests Table -->
+  <div class="card mt-4">
+    <div class="card-body">
+      <div *ngIf="loading" class="loading">
+        <div class="spinner-border"></div>
+        <span>Loading lab tests...</span>
+      </div>
+
+      <div *ngIf="!loading && tests.length === 0" class="empty-state">
+        <h3>No Tests Found</h3>
+        <p>Start by adding your first lab test to the system</p>
+        <button class="btn btn-success" (click)="openCreateForm()">
+          + Add New Test
+        </button>
+      </div>
+
+      <div class="table-wrapper" *ngIf="!loading && tests.length > 0">
+        <table class="table table-hover">
+          <thead>
+          <tr>
+            <th>Test Name</th>
+            <th>Category</th>
+            <th>Price</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr *ngFor="let test of tests">
+            <td class="test-name">{{ test.testName }}</td>
+            <td>
+              <span class="category-badge" *ngIf="test.category">
+                {{ test.category }}
+              </span>
+              <span class="text-muted" *ngIf="!test.category">—</span>
+            </td>
+            <td class="price-cell">{{ test.price | number }}</td>
+            <td>
+              <span [class]="'badge ' + (test.active ? 'bg-success' : 'bg-secondary')">
+                {{ test.active ? 'Active' : 'Inactive' }}
+              </span>
+            </td>
+            <td>
+              <div class="action-buttons">
+                <button class="btn btn-sm btn-outline-primary me-2" (click)="openEditForm(test)">
+                  <span class="btn-icon">✏️</span> Edit
+                </button>
+                <button
+                  class="btn btn-sm"
+                  [class.btn-outline-success]="!test.active"
+                  [class.btn-outline-secondary]="test.active"
+                  (click)="toggleActive(test)">
+                  <span class="btn-icon">{{ test.active ? '⏸️' : '▶️' }}</span>
+                  {{ test.active ? 'Deactivate' : 'Activate' }}
+                </button>
+              </div>
+            </td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

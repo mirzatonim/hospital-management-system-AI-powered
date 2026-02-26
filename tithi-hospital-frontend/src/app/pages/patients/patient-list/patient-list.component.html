@@ -1,0 +1,276 @@
+<div class="patients-container">
+  <!-- Combined Header & Search Section -->
+  <form class="combined-header" [formGroup]="searchForm" (ngSubmit)="onFormSubmit($event)">
+    <!-- Header Row with Title + Add Button -->
+    <div class="header-row">
+      <div class="header-content">
+        <span class="header-icon">👥</span>
+        <div class="header-text">
+          <h2>Patients Management</h2>
+          <p>View and manage all patient records</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button
+          type="button"
+          class="btn-add-patient"
+          (click)="goToReception()">
+          <span class="btn-icon">➕</span>
+          Add Patient
+        </button>
+      </div>
+    </div>
+
+    <!-- Combined Search & Filter Row -->
+    <div class="search-filter-row">
+      <!-- Name Search -->
+      <div class="search-group">
+        <label class="search-label">Search by Name</label>
+        <input
+          formControlName="name"
+          type="text"
+          class="search-input"
+          placeholder="Patient name...">
+      </div>
+
+      <!-- Phone Search -->
+      <div class="search-group">
+        <label class="search-label">Phone Number</label>
+        <input
+          formControlName="phone"
+          type="text"
+          class="search-input"
+          placeholder="Phone...">
+      </div>
+
+      <!-- Date Filter -->
+      <div class="search-group">
+        <label class="search-label">Visit Date</label>
+        <input
+          formControlName="visitDate"
+          type="date"
+          class="date-input"
+          title="Filter by visit date">
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="actions-group">
+        <button type="submit" class="btn-search">
+          <span class="btn-icon">🔍</span>
+          Search
+        </button>
+        <button type="button" class="btn-reset" (click)="onReset()">
+          <span class="btn-icon">↺</span>
+          Reset
+        </button>
+      </div>
+    </div>
+
+    <!-- Quick Filters -->
+    <div class="quick-filters">
+      <div class="filter-badge" [class.active]="activeFilter === 'today'" (click)="filterByDate('today')">
+        <span class="badge-icon">📅</span>
+        Today
+      </div>
+      <div class="filter-badge" [class.active]="activeFilter === 'yesterday'" (click)="filterByDate('yesterday')">
+        <span class="badge-icon">📅</span>
+        Yesterday
+      </div>
+      <div class="filter-badge" [class.active]="activeFilter === 'week'" (click)="filterByDate('week')">
+        <span class="badge-icon">📅</span>
+        This Week
+      </div>
+      <div class="filter-badge" [class.active]="activeFilter === 'month'" (click)="filterByDate('month')">
+        <span class="badge-icon">📅</span>
+        This Month
+      </div>
+      <div class="filter-badge" [class.active]="activeFilter === 'all'" (click)="filterByDate('all')">
+        <span class="badge-icon">📊</span>
+        All Records
+      </div>
+    </div>
+  </form>
+
+  <!-- Patients Table -->
+  <div class="table-responsive">
+    <table class="patients-table">
+      <thead class="table-header">
+      <tr>
+        <th class="sortable-header" [class.asc]="currentSort.field === 'id' && currentSort.direction === 'asc'"
+            [class.desc]="currentSort.field === 'id' && currentSort.direction === 'desc'"
+            (click)="onSort('id')">
+          ID
+          <span class="sort-icon">{{getSortIcon('id')}}</span>
+        </th>
+        <th class="sortable-header" [class.asc]="currentSort.field === 'name' && currentSort.direction === 'asc'"
+            [class.desc]="currentSort.field === 'name' && currentSort.direction === 'desc'"
+            (click)="onSort('name')">
+          Patient Name
+          <span class="sort-icon">{{getSortIcon('name')}}</span>
+        </th>
+        <th>Age / Gender</th>
+        <th class="sortable-header" [class.asc]="currentSort.field === 'phone' && currentSort.direction === 'asc'"
+            [class.desc]="currentSort.field === 'phone' && currentSort.direction === 'desc'"
+            (click)="onSort('phone')">
+          Phone
+          <span class="sort-icon">{{getSortIcon('phone')}}</span>
+        </th>
+        <th class="sortable-header" [class.asc]="currentSort.field === 'totalVisits' && currentSort.direction === 'asc'"
+            [class.desc]="currentSort.field === 'totalVisits' && currentSort.direction === 'desc'"
+            (click)="onSort('totalVisits')">
+          Total Visits
+          <span class="sort-icon">{{getSortIcon('totalVisits')}}</span>
+        </th>
+        <th class="sortable-header" [class.asc]="currentSort.field === 'latestVisitNetAmount' && currentSort.direction === 'asc'"
+            [class.desc]="currentSort.field === 'latestVisitNetAmount' && currentSort.direction === 'desc'"
+            (click)="onSort('latestVisitNetAmount')">
+          Bill Amount
+          <span class="sort-icon">{{getSortIcon('latestVisitNetAmount')}}</span>
+        </th>
+        <th>Payment Status</th>
+        <th>Actions</th>
+      </tr>
+      </thead>
+      <tbody class="table-body">
+      <!-- Loading State -->
+      <tr *ngIf="patients.length === 0 && searchForm.get('name')?.value === '' && searchForm.get('phone')?.value === ''">
+        <td colspan="8">
+          <div class="empty-state">
+            <div class="empty-icon">📋</div>
+            <p>Loading patients...</p>
+          </div>
+        </td>
+      </tr>
+
+      <!-- Patient Rows -->
+      <tr *ngFor="let p of patients">
+        <td>
+          <span class="patient-id">#{{ p.id }}</span>
+        </td>
+        <td>
+          <span class="patient-name">{{ p.name }}</span>
+        </td>
+        <td>
+            <span class="age-gender-badge">
+              <span>{{ p.age }}</span>
+              <span>•</span>
+              <span>{{ p.gender }}</span>
+            </span>
+        </td>
+        <td>
+          <span class="patient-phone">{{ p.phone }}</span>
+        </td>
+        <td>
+          <span class="visits-count">{{ p.totalVisits || 0 }}</span>
+        </td>
+        <!-- Bill Amount Column -->
+        <td>
+          <div *ngIf="p.latestVisitNetAmount !== undefined && p.latestVisitNetAmount !== null" class="bill-details">
+            <div class="net-amount">
+              <strong>৳{{ p.latestVisitNetAmount | number }}</strong>
+            </div>
+            <div *ngIf="p.latestVisitTotalAmount && p.latestVisitTotalAmount !== p.latestVisitNetAmount" class="original-amount">
+              <small class="text-muted">
+                Original: ৳{{ p.latestVisitTotalAmount | number }}
+              </small>
+            </div>
+          </div>
+          <span *ngIf="p.latestVisitNetAmount === undefined || p.latestVisitNetAmount === null" class="text-muted">
+            —
+          </span>
+        </td>
+        <!-- Payment Status Column -->
+        <td>
+          <div *ngIf="p.paymentStatus" class="payment-status-container">
+            <span class="payment-badge" [ngClass]="getPaymentStatusClass(p.paymentStatus)">
+              {{ p.paymentStatus }}
+            </span>
+            <div class="payment-details">
+              <span *ngIf="p.latestVisitPaidAmount !== undefined && p.latestVisitPaidAmount !== null" class="paid-amount">
+                Paid: ৳{{ p.latestVisitPaidAmount | number }}
+              </span>
+              <span *ngIf="p.latestVisitDueAmount && p.latestVisitDueAmount > 0" class="due-amount">
+                Due: ৳{{ p.latestVisitDueAmount | number }}
+              </span>
+            </div>
+          </div>
+          <span *ngIf="!p.paymentStatus" class="text-muted">
+            —
+          </span>
+        </td>
+        <td>
+          <div class="action-buttons">
+            <button
+              [routerLink]="['/patients', p.id, 'test-slip']"
+              class="btn-view"
+              title="View Test Slip">
+              <span class="btn-icon">📄</span>
+            </button>
+            <button
+              class="btn-view"
+              title="View Details"
+              (click)="viewPatientDetails(p)">
+              <span class="btn-icon">👁️</span>
+            </button>
+            <button
+              class="btn-edit"
+              title="Edit Patient"
+              (click)="editPatient(p.id)">
+              <span class="btn-icon">✏️</span>
+            </button>
+            <button
+              class="btn-delete"
+              title="Delete Patient"
+              (click)="deleteVisit(p.visitId!)">
+              <span class="btn-icon">🗑️</span>
+            </button>
+          </div>
+        </td>
+      </tr>
+
+      <!-- Empty State (No Results) -->
+      <tr *ngIf="patients.length === 0 && (searchForm.get('name')?.value || searchForm.get('phone')?.value || searchForm.get('visitDate')?.value)">
+        <td colspan="8">
+          <div class="empty-state">
+            <div class="empty-icon">🔍</div>
+            <p>No patients found matching your search criteria</p>
+            <button class="btn-outline-primary mt-3" (click)="onReset()">
+              <span class="btn-icon">↺</span>
+              Reset Filters
+            </button>
+          </div>
+        </td>
+      </tr>
+      </tbody>
+    </table>
+
+    <!-- Total Amount Summary -->
+    <div *ngIf="totalAmount !== null && totalAmount > 0" class="total-summary">
+      <div class="summary-content">
+        <h5>
+          <span class="summary-icon">💰</span>
+          Total Collected for
+          <span class="date-text">
+            <ng-container *ngIf="activeFilter === 'today' || activeFilter === 'yesterday'; else plainText">
+              {{ filterDate | date:'fullDate' }}
+            </ng-container>
+            <ng-template #plainText>
+              {{ filterDate }}
+            </ng-template>
+          </span>:
+          <strong>৳{{ totalAmount | number }}</strong>
+        </h5>
+      </div>
+      <div class="summary-stats">
+        <span class="patients-badge">
+          <span class="badge-icon">👥</span>
+          Patients: {{ patients.length }}
+        </span>
+        <span class="stats-separator">•</span>
+        <span class="total-due">
+          Total Due: ৳{{ totalDue | number }}
+        </span>
+      </div>
+    </div>
+  </div>
+</div>

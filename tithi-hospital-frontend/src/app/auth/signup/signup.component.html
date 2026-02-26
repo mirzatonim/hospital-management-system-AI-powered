@@ -1,0 +1,121 @@
+<div class="signup-container">
+  <div class="signup-card">
+    <div class="signup-header">
+      <h2>Create Account</h2>
+      <p>Join our hospital management system</p>
+    </div>
+
+    <form class="signup-form" (ngSubmit)="signup()">
+      <!-- Username Field -->
+      <div class="input-group">
+        <span class="input-icon">👤</span>
+        <input
+          type="text"
+          placeholder="Username"
+          [(ngModel)]="data.username"
+          name="username"
+          required
+          minlength="3"
+          maxlength="20"
+          #username="ngModel"
+        >
+        <div *ngIf="username.invalid && (username.dirty || username.touched)"
+             class="error-message" style="margin-top: 5px;">
+          Username must be 3-20 characters long
+        </div>
+      </div>
+
+      <!-- Password Field -->
+      <div class="input-group">
+        <span class="input-icon">🔒</span>
+        <input
+          type="password"
+          placeholder="Password"
+          [(ngModel)]="data.password"
+          name="password"
+          required
+          minlength="6"
+          #password="ngModel"
+          (input)="checkPasswordStrength()"
+        >
+        <button type="button" class="password-toggle" (click)="togglePasswordVisibility()">
+          {{ showPassword ? '🙈' : '👁️' }}
+        </button>
+
+        <!-- Password Strength Indicator -->
+        <div *ngIf="password.value" class="password-strength" [class]="strengthClass">
+          <div class="strength-bar">
+            <div class="strength-fill"></div>
+          </div>
+          <span class="strength-text">{{ strengthText }}</span>
+        </div>
+      </div>
+
+      <!-- Role Selection -->
+      <div class="input-group">
+        <span class="input-icon">👨‍⚕️</span>
+        <select
+          [(ngModel)]="data.role"
+          name="role"
+          required
+        >
+          <option value="" disabled selected>Select your role</option>
+<!--          <option value="ADMIN" class="role-option role-admin">-->
+<!--            <span class="role-icon"></span> Admin-->
+<!--          </option>-->
+          <option value="RECEPTIONIST" class="role-option role-receptionist">
+            <span class="role-icon"></span> Receptionist
+          </option>
+          <option value="DOCTOR" class="role-option role-doctor">
+            <span class="role-icon"></span> Doctor
+          </option>
+          <option value="STAFF" class="role-option role-staff">
+            <span class="role-icon"></span> Staff
+          </option>
+          <option value="LABTECHNICIAN" class="role-option role-labtechnician">
+            <span class="role-icon"></span> Lab Technician
+          </option>
+        </select>
+        <span class="select-arrow">▼</span>
+      </div>
+
+      <!-- Terms and Conditions -->
+      <div class="terms-group">
+        <input
+          type="checkbox"
+          id="terms"
+          [(ngModel)]="termsAccepted"
+          name="terms"
+          required
+        >
+        <label for="terms">
+          I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>
+        </label>
+      </div>
+
+      <!-- Signup Button -->
+      <button
+        type="submit"
+        class="signup-button"
+        [disabled]="!isFormValid() || loading"
+        [class.loading]="loading"
+      >
+        {{ loading ? 'Creating Account...' : 'Create Account' }}
+      </button>
+
+      <!-- Messages -->
+      <div *ngIf="successMessage" class="message success-message">
+        {{ successMessage }}
+      </div>
+
+      <div *ngIf="errorMessage" class="message error-message">
+        {{ errorMessage }}
+      </div>
+    </form>
+
+    <!-- Login Link -->
+    <div class="login-link">
+      Already have an account? <a routerLink="/login">Sign in</a>
+    </div>
+  </div>
+</div>

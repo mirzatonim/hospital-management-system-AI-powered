@@ -1,0 +1,243 @@
+<div class="reception-container">
+  <!-- Breadcrumb -->
+<!--  <div class="breadcrumb">-->
+<!--    <a *ngFor="let crumb of breadcrumbs; let last = last"-->
+<!--       [routerLink]="crumb.link"-->
+<!--       class="breadcrumb-item">-->
+<!--      {{crumb.label}}-->
+<!--      <span *ngIf="!last" class="breadcrumb-separator">/</span>-->
+<!--    </a>-->
+<!--  </div>-->
+
+<!--  <div class="header">-->
+<!--    <h2><span class="header-icon">📋</span> Patient Registration</h2>-->
+<!--    <p>Register new patients and assign diagnostic tests</p>-->
+<!--  </div>-->
+
+  <div class="content">
+    <form [formGroup]="patientForm" (ngSubmit)="onSubmit()">
+      <!-- Patient Information -->
+      <div class="card">
+        <div class="card-header">Patient Information</div>
+        <div class="card-body">
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Full Name *</label>
+              <input formControlName="name" type="text" class="form-control" placeholder="Enter full name"
+                     [class.is-invalid]="patientForm.get('name')?.touched && patientForm.get('name')?.invalid">
+              <div *ngIf="patientForm.get('name')?.invalid && patientForm.get('name')?.touched" class="invalid-feedback">
+                <div *ngIf="patientForm.get('name')?.errors?.['required']">
+                  Name is required
+                </div>
+                <div *ngIf="patientForm.get('name')?.errors?.['minlength']">
+                  Name must be at least 2 characters
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Age *</label>
+              <input formControlName="age" type="number" class="form-control" placeholder="Enter age"
+                     [class.is-invalid]="patientForm.get('age')?.touched && patientForm.get('age')?.invalid">
+              <div *ngIf="patientForm.get('age')?.invalid && patientForm.get('age')?.touched" class="invalid-feedback">
+                <div *ngIf="patientForm.get('age')?.errors?.['required']">
+                  Age is required
+                </div>
+                <div *ngIf="patientForm.get('age')?.errors?.['min'] || patientForm.get('age')?.errors?.['max']">
+                  Please enter a valid age (0-150)
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Gender *</label>
+              <select formControlName="gender" class="form-control">
+                <option *ngFor="let gender of genders" [value]="gender">{{gender}}</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Phone Number *</label>
+              <input formControlName="phone" type="text" class="form-control" placeholder="017XXXXXXXX"
+                     [class.is-invalid]="patientForm.get('phone')?.touched && patientForm.get('phone')?.invalid">
+              <div *ngIf="patientForm.get('phone')?.invalid && patientForm.get('phone')?.touched" class="invalid-feedback">
+                <div *ngIf="patientForm.get('phone')?.errors?.['required']">
+                  Phone number is required
+                </div>
+                <div *ngIf="patientForm.get('phone')?.errors?.['pattern']">
+                  Please enter a valid Bangladesh mobile number (01XXXXXXXXX)
+                </div>
+              </div>
+            </div>
+
+<!--            <div class="form-group">-->
+<!--              <label class="form-label">Emergency Contact</label>-->
+<!--              <input formControlName="emergencyContact" type="text" class="form-control" placeholder="017XXXXXXXX"-->
+<!--                     [class.is-invalid]="patientForm.get('emergencyContact')?.touched && patientForm.get('emergencyContact')?.invalid">-->
+<!--              <div *ngIf="patientForm.get('emergencyContact')?.invalid && patientForm.get('emergencyContact')?.touched" class="invalid-feedback">-->
+<!--                Please enter a valid Bangladesh mobile number (01XXXXXXXXX)-->
+<!--              </div>-->
+<!--            </div>-->
+
+<!--            <div class="form-group full-width">-->
+<!--              <label class="form-label">Address</label>-->
+<!--              <textarea formControlName="address" class="form-control" rows="2" placeholder="Enter complete address"></textarea>-->
+<!--            </div>-->
+          </div>
+        </div>
+      </div>
+
+      <!-- Test Selection - Cart Style -->
+      <div class="card mt-4">
+        <div class="card-header">Select Diagnostic Tests *</div>
+        <div class="card-body">
+          <div class="row">
+            <!-- Available Tests -->
+            <div class="col-md-6">
+              <h6 class="section-title">Available Tests ({{tests.length}})</h6>
+              <div class="test-list">
+                <div *ngIf="tests.length === 0" class="empty-tests">
+                  <div class="empty-icon">🔬</div>
+                  <p>No tests available</p>
+                  <button type="button" class="btn btn-sm btn-outline-primary" (click)="loadTests()">
+                    Retry Loading Tests
+                  </button>
+                </div>
+                <div *ngFor="let test of tests" class="test-item">
+                  <div class="test-info">
+                    <strong>{{ test.testName }}</strong>
+                    <small class="text-muted">{{ test.category || 'General' }}</small>
+                    <div class="test-price">{{ test.price | number }}</div>
+                  </div>
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-outline-primary add-btn"
+                    (click)="addToCart(test)"
+                    [disabled]="isTestSelected(test.id)">
+                    {{ isTestSelected(test.id) ? 'Added' : 'Add' }}
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Selected Tests (Cart) -->
+            <div class="col-md-6">
+              <h6 class="section-title">Selected Tests ({{ selectedTests.length }})</h6>
+              <div class="cart-list">
+                <div *ngIf="selectedTests.length === 0" class="empty-cart">
+                  <div class="empty-icon">🛒</div>
+                  <p>No tests selected yet</p>
+                  <p class="text-muted">Select tests from the left panel</p>
+                </div>
+                <div *ngFor="let test of selectedTests" class="cart-item">
+                  <div class="cart-info">
+                    <strong>{{ test.testName }}</strong>
+                    <div class="cart-price">{{ test.price | number }}</div>
+                  </div>
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-outline-danger remove-btn"
+                    (click)="removeFromCart(test.id!)">
+                    Remove
+                  </button>
+                </div>
+
+                <!-- Payment Section -->
+                <div *ngIf="selectedTests.length > 0" class="payment-section mt-3">
+                  <h6 class="section-title">Payment Details</h6>
+                  <div class="form-row">
+<!--                    <div class="form-group">-->
+<!--                      <label class="form-label">Discount Amount</label>-->
+<!--                      <input-->
+<!--                        formControlName="discountAmount"-->
+<!--                        type="number"-->
+<!--                        class="form-control"-->
+<!--                        min="0"-->
+<!--                        [max]="totalTestAmount"-->
+<!--                        placeholder="0.00">-->
+<!--                      <small class="form-text text-muted">Max: ৳{{ totalTestAmount | number }}</small>-->
+<!--                    </div>-->
+
+                    <div class="form-group">
+                      <label class="form-label">Less Amount</label>
+                      <input
+                        formControlName="manualLessAmount"
+                        type="number"
+                        class="form-control"
+                        min="0"
+                        [max]="totalTestAmount - discountAmount"
+                        placeholder="0.00">
+                      <small class="form-text text-muted">Max: ৳{{ totalTestAmount - discountAmount | number }}</small>
+                    </div>
+
+                    <div class="form-group">
+                      <label class="form-label">Paid Amount</label>
+                      <input
+                        formControlName="paidAmount"
+                        type="number"
+                        class="form-control"
+                        min="0"
+                        [max]="netAmount"
+                        placeholder="0.00">
+                      <small class="form-text text-muted">Max: ৳{{ netAmount | number }}</small>
+                    </div>
+                  </div>
+
+                  <!-- Amount Calculation Display -->
+                  <div class="amount-calculation mt-3">
+                    <div class="calculation-row">
+                      <span>Total Tests Amount:</span>
+                      <strong>৳{{ totalTestAmount | number }}</strong>
+                    </div>
+
+                    <div *ngIf="discountAmount > 0" class="calculation-row negative">
+                      <span>Discount (-):</span>
+                      <strong>৳{{ discountAmount | number }}</strong>
+                    </div>
+
+                    <div *ngIf="manualLessAmount > 0" class="calculation-row negative">
+                      <span>Manual Less (-):</span>
+                      <strong>৳{{ manualLessAmount | number }}</strong>
+                    </div>
+
+                    <div class="calculation-row total-row">
+                      <strong>Net Payable Amount:</strong>
+                      <strong class="net-amount">{{ netAmount | number }}</strong>
+                    </div>
+
+                    <div *ngIf="paidAmount > 0" class="calculation-row positive">
+                      <span>Paid Amount:</span>
+                      <strong>৳{{ paidAmount | number }}</strong>
+                    </div>
+
+                    <div *ngIf="dueAmount > 0" class="calculation-row due-row">
+                      <strong>Due Amount:</strong>
+                      <strong class="due-amount">{{ dueAmount | number }}</strong>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="action-buttons mt-4">
+        <button type="button" class="btn btn-secondary me-2" (click)="resetForm()" [disabled]="loading">
+          Reset Form
+        </button>
+        <button type="submit" class="btn btn-primary" [disabled]="loading || selectedTests.length === 0">
+          <span *ngIf="loading" class="spinner-border spinner-border-sm me-2"></span>
+          {{ loading ? 'Registering...' : 'Register Patient' }}
+        </button>
+      </div>
+    </form>
+
+    <!-- Loading Overlay -->
+    <div *ngIf="loading" class="loading-overlay">
+      <div class="loading-spinner"></div>
+      <div class="loading-text">Registering Patient...</div>
+    </div>
+  </div>
+</div>
